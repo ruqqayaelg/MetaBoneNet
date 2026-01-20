@@ -22,96 +22,63 @@ no_tumor_df = pd.read_csv(NO_TUMOR_CSV)
 print("Tumor csv shape: ", tumor_df.shape )
 print("No tumor csv shape: ", no_tumor_df.shape)
 
-print("\nTumor csv columns:" )
-print(tumor_df.columns)
+print("Tumor csv column count:", tumor_df.columns)
+print("No tumor csv column count:", no_tumor_df.columns)
 
-print("\n No tumor csv columns:")
-print(no_tumor_df.columns)
+print("Tumor csv age statistics:")
+print(tumor_df["age"].describe)
 
-#3. Basic dataset statistics (label distribution, imbalance, feasibility of stage 1, dataset bias)
-print("\n Tumor label distribution:")
-print(tumor_df["label"].value_counts())
+print("Non tumor age statistics:")
+print(no_tumor_df["age"].describe())
 
-print("\n No tumor label distribution")
-print(no_tumor_df["label"].value_counts())
+print("Tumor csv gender distribution:")
+print(tumor_df["gender"].value_counts)
 
-#4. if age and gender exists
-if "age" in tumor_df.columns:
-    print("\n Age stats:")
-    print(tumor_df["label"].describe())
+print("No tumor csv gender distibution:")
+print(no_tumor_df["gender"].value_counts)
 
-if "gender" in tumor_df.columns:
-    print("\n Gender distribution:")
-    print(tumor_df["gender"].value_counts())
+plt.hist(tumor_df["age"], bins =20)
+plt.title("Age Distribution (Tumor)")
+plt.show()
 
-#5. load 1 image for checks
-sample_image = tumor_df.iloc[0]["image_id"]
-image_path = os.path.join(IMAGES_DIR, "IMG000001.JPEG")
+plt.hist(no_tumor_df["age"], bins =20)
+plt.title("Age Distribution (No Tumor)")
+plt.show()
+
+sample_image_id = tumor_df.iloc[0]['image_id']
+
+image_path = os.path.join(IMAGES_DIR, sample_image_id)
+annotation_name = os.path.splitext(sample_image_id)[0]+ ".json"
+annotation_path = os.path.join(ANNOTATIONS_DIR, annotation_name)
 
 image = Image.open(image_path)
-
-plt.figure(figsize=(6,8))
-plt.imshow(image)
-plt.axis("off")
-plt.title("Sample image Check")
-plt.show
-
-
-#6. Load corresponding JSON annotations
-annotation_name= "IMG000001.jpeg".replace(".jpeg", ".json")
-annotation_path= os.path.join(ANNOTATIONS_DIR, annotation_name)
-
-with open(annotation_path, "r") as f:
+with open (annotation_path, "r") as f:
     annotation = json.load(f)
 
-print("Annotation keys:", annotation.keys())
-print("Annotation shapes:", len(annotation["shapes"]))
-
-# 7. Extract Rectangle bounding boxes from the annotation files
-bbox = None # initailize bounding box
-
-for shape in annotation["shapes"]:
-    if shape["shape_type"] == "rectangle":
-        (x1,y1), (x2,y2) = shape["points"]
-        bbox = (x1,y1,x2,y2)
-        break
-
-    if bbox is None:
-        raise ValueError("No rectangle found")
-
-fig, ax = plt.subplots(1,figsize=(6,8))
+fig, ax = plt.subplots(1)
 ax.imshow(image)
 
-xmin, ymin, xmax,ymax = bbox
-width = xmax - xmin
-height = ymax - ymin
 
-rect = (patches.Rectangle)(
-    (xmin, ymin),
-    width,
-    height,
+bbox = None
+for shape in annotation["shapes"]:
+    if shape == "rectangle":
+        bbox = shape["points"]
+        break
+
+
+if bbox is None:
+    raise ValueError("No rectangle annotation found")
+
+(x1 , y1), (x2 , y2) = bbox
+rect = patches.Rectangle(
+    (x1,y1),
+    x2-x1,
+    y2-y1,
     linewidth=2,
-    edgecolor= "red",
-    facecolor= "none")
+    edgecolor="red",
+    facecolor="none"
+
+)
 
 ax.add_patch(rect)
-ax.set_title("Tumor Image with Bounding box")
-ax.axis("off")
 plt.show()
-
-# 7. Show 1 sample of non tumor image
-no_tumor_image_name = no_tumor_df.iloc[0]["image_id"]
-no_tumor_path = os.path.join(IMAGES_DIR, "IMG001868.jpeg")
-
-no_tumor_image = Image.open(no_tumor_path)
-
-plt.figure(figsize=(6,8))
-plt.imshow(no_tumor_image)
-plt.axis("off")
-plt.title("No tumor Sample Image")
-plt.show()
-
-
-
-
-
