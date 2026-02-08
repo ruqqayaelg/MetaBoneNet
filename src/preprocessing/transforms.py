@@ -2,9 +2,11 @@ from torchvision import transforms
 
 
 
-def demographics_transfrom():
+def demographics_transform():
     return transforms.Compose([
-        transforms.Resize(224,224),
+        transforms.Resize((224,224)),
+        transforms.Lambda(lambda img: img.convert("RGB")),
+
         transforms.ToTensor()
     ])
 
@@ -25,3 +27,5 @@ def tumor_type_transform():
         transforms.Resize((224, 224)),
         transforms.ToTensor()
     ])
+
+print("LOADED preprocessing.transforms")

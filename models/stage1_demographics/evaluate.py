@@ -1,7 +1,8 @@
 import torch
 from torch.utils.data import DataLoader
-from model import Stage1DemographicsModel
 from src.utils.dataset import DemographicsDataset
+from models.stage1_demographics.model import Stage1DemographicsModel
+
 from src.preprocessing.transforms import demographics_transform
 from src.utils.metrics import age_mae, gender_accuracy
 

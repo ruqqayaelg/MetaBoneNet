@@ -1,5 +1,7 @@
 from torch.utils.data import Dataset
-from load_data import load_metadata , load_image , load_annotation
+from src.preprocessing.load_data import load_metadata, load_image, load_annotation
+import torch
+
 
 
 class DemographicsDataset(Dataset):
@@ -11,17 +13,34 @@ class DemographicsDataset(Dataset):
     def __len__(self):
         return len(self.df)
 
-    def __item__(self, idx):
+    def __getitem__(self, idx):
         row = self.df.iloc[idx]
         image = load_image(row["image_id"])
         age = row["age"]
-        gender = row["gender"]
+        gender_raw = row["gender"]
+
+        if isinstance(gender_raw, str):
+            gender_raw = gender_raw.lower().strip()
+            if gender_raw in ["male", "m"]:
+                gender = 0
+            elif gender_raw in ["female", "f"]:
+                gender = 1
+            else:
+                return None
+        else:
+            gender = int(gender_raw)
+
+    
 
 
         if self.transform:
             image = self.transform(image)
 
-        return image, age, gender
+        return (
+                image,
+                torch.as_tensor(age, dtype=torch.float32),
+                torch.as_tensor(gender, dtype=torch.long)
+            )
 
 
 class TumorPresenceDataset(Dataset):

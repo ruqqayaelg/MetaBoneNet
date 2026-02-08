@@ -1,13 +1,14 @@
 import torch
 import torch.nn as nn
 from torch.utils.data import DataLoader
-from models import Stage1DemographicsModel
+from models.stage1_demographics.model import Stage1DemographicsModel
+
 from src.utils.dataset import DemographicsDataset
 from src.preprocessing.transforms import demographics_transform
 
 def train():
-    device = device.torch("cuda" if torch.cuda.is_unavailable() else "cpu")
-    dataset = DemographicsDataset(transform=demographics_transform)
+    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    dataset = DemographicsDataset(transform=demographics_transform())
     dataloader = DataLoader(dataset, batch_size=16, shuffle=True)
     model = Stage1DemographicsModel().to(device)
     age_criterion = nn.MSELoss()
@@ -37,7 +38,9 @@ def train():
 
         print(f"Epoch {epoch+1}, Loss: {total_loss / len(dataloader)}")
 if __name__ == "__main__":
-    train()
+    model =train()
+    torch.save(model.state_dict(), "stage1_model.pth")
+
 
 
 

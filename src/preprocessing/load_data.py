@@ -4,14 +4,19 @@ import pandas as pd
 from PIL import Image
 
 #1. import datasets
-ROOT_DIR= os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-DATA_DIR = os.path.join(ROOT_DIR, "data")
+import os
+import pandas as pd
 
-ANNOTATION_DIR = os.path.join( DATA_DIR, "raw", "Annotations")
-IMAGES_DIR = os.path.join(DATA_DIR,"raw", "images")
+BASE_DIR = os.path.dirname(os.path.dirname(os.path.dirname(__file__)))
+DATA_ROOT = os.path.join(BASE_DIR, "data", "raw")
 
-TUMOR_CSV = os.path.join(DATA_DIR, "dataset_cleaned_final.csv")
-NO_TUMOR_CSV = os.path.join(DATA_DIR, "notumorimages.csv")
+TUMOR_CSV = os.path.join(DATA_ROOT, "dataset_cleaned_final.csv")
+NO_TUMOR_CSV = os.path.join(DATA_ROOT, "notumorimages.csv")
+
+
+ANNOTATION_DIR = os.path.join( DATA_ROOT, "Annotations")
+IMAGES_DIR = os.path.join(DATA_ROOT, "images")
+
 
 #2. Load csvs becuase we'll resuse this everywhere and keeps logic centralized
 def load_metadata():
